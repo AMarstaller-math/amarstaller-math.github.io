@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Austin Marstaller, Ph.D</title>
+<meta name="description" content="Austin Marstaller, Ph.D, applied mathematics at the U.S. Naval Research Laboratory: data-driven reduced order modeling, nonlinear waves and optics, wave turbulence.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Sidebar layout: name and links on the left, one section per research area on the right.
+   Each section: heading, short description, animation (anim.html#...), "Selected work" list. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c141a);--ink:light-dark(#111a21,#e6eef2);--mute:light-dark(#56656f,#9fb0ba);--rule:light-dark(#e3e8eb,#1f2e37);--acc:#ff6b4a;--tint:light-dark(#f4f7f9,#132029)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif}
+h1,h2{font-family:Newsreader,Georgia,serif;font-weight:500;letter-spacing:-.01em;line-height:1.1;margin:0}
+a{color:inherit}
+.layout{display:grid;grid-template-columns:300px minmax(0,1fr);min-height:100vh}
+aside{background:#0b1c2b;color:#e6eef2;padding:48px 32px;position:sticky;top:0;height:100vh;overflow:auto}
+aside h1{font-size:34px}
+aside .role{color:#9fb6c6;margin:10px 0 6px}
+aside .mail{color:#e6eef2;font-size:14.5px;margin:0 0 28px;overflow-wrap:anywhere}
+aside nav a,aside ul a{display:block;color:#e6eef2;text-decoration:none;padding:7px 0;border-bottom:1px solid #ffffff1a}
+aside nav a:hover,aside ul a:hover,aside a:focus-visible{color:var(--acc)}
+aside h3{font:600 13px Inter,system-ui,sans-serif;color:#9fb6c6;margin:28px 0 4px}
+aside ul{list-style:none;margin:0;padding:0}
+main{padding:48px clamp(20px,4vw,56px) 64px;max-width:1000px}
+.intro{font-size:18px;max-width:40em;margin:0 0 24px}
+.latest{background:var(--tint);border-left:3px solid var(--acc);border-radius:6px;padding:14px 18px;margin:0 0 40px;max-width:46em}
+.latest b{display:block;font-size:13px;font-weight:600;color:var(--acc);margin-bottom:2px}
+.latest a{font-family:Newsreader,Georgia,serif;font-size:20px;line-height:1.25;text-decoration:none}
+.latest a:hover,.latest a:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.latest span{display:block;color:var(--mute);font-size:14.5px;margin-top:4px}
+.latest .tag{display:table;color:var(--acc);font-size:12.5px;margin:2px 0 6px}
+section{padding:28px 0 36px;border-top:1px solid var(--rule)}
+section h2{font-size:28px;margin-bottom:10px}
+section>p{margin:0 0 16px;max-width:42em;color:var(--mute)}
+iframe{display:block;width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#0b1c2b}
+iframe+iframe{margin-top:14px}
+.work{margin-top:22px}
+.work h3{font:600 13px Inter,system-ui,sans-serif;color:var(--mute);margin:0 0 6px}
+.work ol{list-style:none;margin:0;padding:0}
+.work li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.work li a{font-weight:500;text-decoration:none}
+.work li a:hover,.work li a:focus-visible{color:var(--acc)}
+.work li span{display:block;color:var(--mute);font-size:14.5px}
+.work li b{font-weight:600;color:var(--ink)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);border-radius:999px;padding:1px 9px;margin:0 0 4px}
+.work li .t{font-weight:500;display:block;color:var(--ink);font-size:16.5px}
+.work li .tag{display:inline-block;color:var(--acc);font-size:12.5px}
+@media(max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;height:auto;padding:32px 20px}}
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <h1>Austin Marstaller, Ph.D</h1>
+    <p class="role">Applied Mathematics<br>U.S. Naval Research Laboratory</p>
+    <p class="mail">Austin (dot) Marstaller@gmail.com</p>
+    <nav aria-label="Sections">
+      <a href="#imaging">Data-driven reduced order modeling</a>
+      <a href="#lattices">Nonlinear waves &amp; optics</a>
+      <a href="#turbulence">Wave turbulence</a>
+    </nav>
+    <h3>Elsewhere</h3>
+    <!-- CV: upload your CV next to this file, named cv.pdf. EDIT: put your Google Scholar address in place of # -->
+    <ul>
+      <li><a href="#papers">Papers</a></li>
+      <li><a href="cv.pdf">CV</a></li>
+      <li><a href="#">Google Scholar</a></li>
+    </ul>
+  </aside>
+  <main>
+    <div class="latest">
+      <b>Latest paper</b>
+      <span class="tag">Accepted · December 2026</span>
+      <a href="https://doi.org/10.1080/10236198.2026.2766356">Localization and global dynamics in the long-range discrete nonlinear Schrödinger equation</a>
+      <span>B. Choi, A. Marstaller, A. Aceves · Journal of Difference Equations and Applications, pp. 1–31, 2026</span>
+    </div>
+
+    <section id="imaging">
+      <h2>Data-driven reduced order modeling</h2>
+      <!-- EDIT: what you do in this area -->
+      <p>Sensor data → data-driven reduced-order model → approximation of the internal field → reconstruction of the scattering potential. The waves and data here are simulated; the ROM steps are illustrative.</p>
+      <iframe src="anim.html#rom" title="Animation: data-driven ROM imaging"></iframe>
+      <div class="work">
+        <h3>Selected work</h3>
+        <ol>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Second-order data-driven reduced-order models for inverse scattering with a lossy sensor</span>
+            <span><b>A. Marstaller</b>, M. Burfeindt</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Single-sensor data-driven reduced-order models for inverse scattering with lossy boundaries</span>
+            <span><b>A. Marstaller</b>, M. Burfeindt</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Fuel tank imaging via data-driven reduced order models</span>
+            <span><b>A. Marstaller</b>, M. Zaslavskiy</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="lattices">
+      <h2>Nonlinear waves &amp; optics</h2>
+      <!-- EDIT: what you do in this area -->
+      <p>The discrete NLS: a uniform state is modulationally unstable, and a weak plane wave dumps its energy into a few sites (Rumpf 2004).</p>
+      <iframe src="anim.html#mi" title="Animation: modulational instability" loading="lazy"></iframe>
+      <iframe src="anim.html#localization" title="Animation: localization" loading="lazy"></iframe>
+      <div class="work">
+        <h3>Selected work</h3>
+        <ol>
+          <li><span class="tag">Accepted · December 2026</span>
+            <a class="t" href="https://doi.org/10.1080/10236198.2026.2766356">Localization and global dynamics in the long-range discrete nonlinear Schrödinger equation</a>
+            <span>B. Choi, <b>A. Marstaller</b>, A. Aceves · Journal of Difference Equations and Applications, pp. 1–31, 2026</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Growth and decay of discrete breathers in the perturbed Ablowitz–Ladik model</span>
+            <span><b>A. Marstaller</b>, A. Aceves</span></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="turbulence">
+      <h2>Wave turbulence</h2>
+      <!-- EDIT: what you do in this area -->
+      <p>From the forcing scale, wave action cascades to large scales and energy to small scales.</p>
+      <iframe src="anim.html#cascade" title="Animation: dual cascade" loading="lazy"></iframe>
+      <div class="work">
+        <h3>Selected work</h3>
+        <ol>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Wave turbulence of a pulsed laser beam in laboratory turbulence</span>
+            <span><b>A. Marstaller</b></span></li>
+        </ol>
+      </div>
+    </section>
+    <section id="papers">
+      <h2>Papers</h2>
+      <div class="work">
+        <h3>Published</h3>
+        <ol>
+          <li><span class="tag">Accepted · December 2026</span>
+            <a class="t" href="https://doi.org/10.1080/10236198.2026.2766356">Localization and global dynamics in the long-range discrete nonlinear Schrödinger equation</a>
+            <span>B. Choi, <b>A. Marstaller</b>, A. Aceves · Journal of Difference Equations and Applications, pp. 1–31, 2026</span></li>
+        </ol>
+      </div>
+      <div class="work">
+        <h3>In preparation</h3>
+        <ol>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Second-order data-driven reduced-order models for inverse scattering with a lossy sensor</span>
+            <span><b>A. Marstaller</b>, M. Burfeindt</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Single-sensor data-driven reduced-order models for inverse scattering with lossy boundaries</span>
+            <span><b>A. Marstaller</b>, M. Burfeindt</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Fuel tank imaging via data-driven reduced order models</span>
+            <span><b>A. Marstaller</b>, M. Zaslavskiy</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Growth and decay of discrete breathers in the perturbed Ablowitz–Ladik model</span>
+            <span><b>A. Marstaller</b>, A. Aceves</span></li>
+          <li><span class="tag">In preparation · Winter 2026</span>
+            <span class="t">Wave turbulence of a pulsed laser beam in laboratory turbulence</span>
+            <span><b>A. Marstaller</b></span></li>
+        </ol>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

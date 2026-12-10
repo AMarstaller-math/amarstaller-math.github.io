@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research animation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* One research animation, chosen by the address: anim.html#rom, #cascade, #mi or #localization.
+   Embedded by the homepage versions in an iframe; fills whatever box it is given. */
+html,body{height:100%;margin:0}
+body{background:#0b1c2b;color:#fff;overflow:hidden;font:14px Inter,system-ui,sans-serif}
+.hero{position:relative;height:100%;background:linear-gradient(#0b1c2b,#10293d 60%,#14334b);overflow:hidden}
+.hero>svg,.hero>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero [hidden]{display:none!important}
+#sea{z-index:1;pointer-events:none}
+.hero svg text{font:13.5px Inter,system-ui,sans-serif;fill:#dce8ef;paint-order:stroke;stroke:#0b1c2b;stroke-width:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="hero" id="top">
+  <svg id="sea" aria-hidden="true"></svg>
+  <canvas id="cas" aria-hidden="true" hidden></canvas>
+</div>
+<script>
+{
+const NS='http://www.w3.org/2000/svg';
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+
+const hero=document.getElementById('top'),sea=document.getElementById('sea'),cas=document.getElementById('cas');
+const hex=h=>[1,3,5].map(j=>parseInt(h.slice(j,j+2),16));
+let V=9,vis=true,SW=0,SH=0;
+/* ---------- variant 5: Richardson-style tree, reversed: packets merge upward (inverse), split downward (direct) ---------- */
+let G5=null;
+function layout5(){
+  SW=sea.clientWidth;SH=sea.clientHeight;const narrow=SW<560,P=Math.max(SW*0.03,12);
+  const x0=P+(narrow?6:4),x1=SW-P-(narrow?6:0),y0=narrow?Math.max(56,SH*0.2):Math.max(44,SH*0.15),y1=SH-(narrow?Math.max(44,SH*0.13):Math.max(30,SH*0.1));
+  const counts=[1,2,4,8,16],R=counts.length,rh=(y1-y0)/(R-1),rw=x1-x0-(narrow?0:190);
+  const rows=counts.map((n,r)=>{const slot=rw/n,w=Math.min(slot*0.82,rw*0.42),a=Math.min(rh*0.34,w*0.32);
+    return Array.from({length:n},(_,i)=>({x:x0+slot*(i+0.5),y:y0+r*rh,w,a}))});
+  G5={x0,x1,y0,y1,rows,rh,narrow,lx:x0+rw+30};
+}
+function packet(p,ph,col,op,sw){
+  const pts=[];const N=48;
+  for(let i=0;i<=N;i++){const u=-1+2*i/N,e=1/Math.cosh(3*u);pts.push((p.x+u*p.w/2).toFixed(1)+','+(p.y-p.a*e*Math.cos(3.5*Math.PI*u+ph)).toFixed(1))}
+  const env=[];for(let i=0;i<=N;i+=2){const u=-1+2*i/N;env.push((p.x+u*p.w/2).toFixed(1)+','+(p.y-p.a/Math.cosh(3*u)).toFixed(1))}
+  return`<path d="M${env.join('L')}" fill="none" stroke="${col}" stroke-opacity="${(op*0.35).toFixed(2)}" stroke-width="1"/><path d="M${pts.join('L')}" fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${sw}" stroke-linejoin="round"/>`;
+}
+function frame5(t){
+  if(!G5)layout5();
+  const{rows,rh,narrow,lx,x0,x1,y0,y1}=G5,F=2,CO='#ff6b4a',BL='#9cc3db';
+  const yr=r=>rows[r][0].y,yF=yr(F);
+  /* two zones: inverse above the forcing row, Richardson (direct) below it */
+  const zx=x0-12,zw=(narrow?x1:G5.lx-18)-zx;
+  let h=`<rect x="${zx}" y="${y0-rows[0][0].a-16}" width="${zw}" height="${yF-14-(y0-rows[0][0].a-16)}" rx="10" fill="${CO}" fill-opacity=".07" stroke="${CO}" stroke-opacity=".25"/>`;
+  h+=`<rect x="${zx}" y="${yF+14}" width="${zw}" height="${y1+rows[4][0].a+12-(yF+14)}" rx="10" fill="${BL}" fill-opacity=".07" stroke="${BL}" stroke-opacity=".25"/>`;
+  /* arrows and moving pulses */
+  for(let r=1;r<rows.length;r++){
+    for(let i=0;i<rows[r].length;i++){
+      const c=rows[r][i],p=rows[r-1][i>>1],up=r<=F;
+      const side=(i%2?1:-1)*p.w*0.2,a=up?{x:c.x,y:c.y-c.a-4}:{x:p.x+side,y:p.y+p.a+4},b=up?{x:p.x+side,y:p.y+p.a+6}:{x:c.x,y:c.y-c.a-6};
+      const col=up?CO:BL,dx=b.x-a.x,dy=b.y-a.y,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L;
+      const hx=b.x-ux*7,hy=b.y-uy*7;
+      h+=`<path d="M${a.x.toFixed(1)},${a.y.toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}M${(hx-uy*4).toFixed(1)},${(hy+ux*4).toFixed(1)}L${b.x.toFixed(1)},${b.y.toFixed(1)}L${(hx+uy*4).toFixed(1)},${(hy-ux*4).toFixed(1)}" stroke="${col}" stroke-opacity=".75" stroke-width="1.4" fill="none"/>`;
+      const f=reduce?0.5:((t*0.6+(up?(F-r)*0.33:(r-F)*0.33)+i*0.07)%1);
+      h+=`<circle cx="${(a.x+dx*f).toFixed(1)}" cy="${(a.y+dy*f).toFixed(1)}" r="2.6" fill="${up?'#ffb39f':'#e2f1fa'}" opacity="${Math.sin(Math.PI*f).toFixed(2)}"/>`;
+    }
+  }
+  /* packets: carrier phase turns faster at small scales (omega = k^2) */
+  rows.forEach((row,r)=>{const k=2**r;const ph=reduce?0:-t*0.5*k*k/16;
+    const col=r===F?'#ffffff':r<F?CO:BL,sw=[2.6,2.2,2,1.6,1.3][r];
+    for(const p of row)h+=packet(p,ph,col,0.92,sw)});
+  /* labels */
+  if(!narrow){
+    const ax=lx+4,ya=yF-16,yb=yr(0),yc=yF+16,yd=yr(4);
+    h+=`<path d="M${ax},${ya}L${ax},${yb}M${ax-5},${yb+8}L${ax},${yb}L${ax+5},${yb+8}" stroke="${CO}" stroke-width="2" fill="none"/>`;
+    h+=`<path d="M${ax},${yc}L${ax},${yd}M${ax-5},${yd-8}L${ax},${yd}L${ax+5},${yd-8}" stroke="${BL}" stroke-width="2" fill="none"/>`;
+    const tx=ax+14,mu=(ya+yb)/2,md=(yc+yd)/2;
+    h+=`<text x="${tx}" y="${mu-8}" style="fill:#ffb39f;font-weight:600">Inverse cascade</text><text x="${tx}" y="${mu+10}" style="fill:#ffb39f">wave action</text><text x="${tx}" y="${mu+28}" style="fill:#ffb39f">→ large scales</text>`;
+    h+=`<text x="${tx-14}" y="${yF+5}" style="fill:#fff;font-weight:600">forcing k_f</text>`;
+    h+=`<text x="${tx}" y="${md-8}" style="fill:#c4dcea;font-weight:600">Richardson cascade</text><text x="${tx}" y="${md+10}" style="fill:#c4dcea">energy</text><text x="${tx}" y="${md+28}" style="fill:#c4dcea">→ small scales</text>`;
+  }else{
+    h+=`<text x="${x0}" y="${y0-rows[0][0].a-24}" style="fill:#ffb39f;font-weight:600">↑ Inverse cascade: wave action</text>`;
+    h+=`<text x="${x0}" y="${y1+rows[4][0].a+30}" style="fill:#c4dcea;font-weight:600">↓ Richardson cascade: energy</text>`;
+  }
+  sea.innerHTML=h;
+}
+
+/* ---------- variant 6: modulational instability of the discrete NLS ---------- */
+/* i dpsi_n/dt + (psi_{n+1} - 2 psi_n + psi_{n-1}) + |psi_n|^2 psi_n = 0, periodic lattice, psi_n(0) = 1 + small noise.
+   Linearising about the uniform state gives growth rate^2 = s(2 - s), s = 4 sin^2(Q/2): unstable for s < 2, fastest rate 1. */
+const NL=96,ROWS=120,TEND=36,DT=0.02,SIMRATE=2.6;
+let re6,im6,t6=0,rowAcc=0,G6=null,ctx6,img6,LUT6;
+function seed6(){
+  re6=new Float64Array(NL);im6=new Float64Array(NL);t6=0;rowAcc=0;
+  for(let n=0;n<NL;n++){re6[n]=1+0.004*(Math.random()-0.5);im6[n]=0.004*(Math.random()-0.5)}
+  if(img6)img6.data.fill(0);
+}
+function rhs(r,i,dr,di){
+  for(let n=0;n<NL;n++){const a=(n+NL-1)%NL,b=(n+1)%NL,I=r[n]*r[n]+i[n]*i[n];
+    const lr=r[a]-2*r[n]+r[b]+I*r[n],li=i[a]-2*i[n]+i[b]+I*i[n];
+    dr[n]=-li;di[n]=lr}
+}
+const K=[...Array(8)].map(()=>new Float64Array(NL)),TR=new Float64Array(NL),TI=new Float64Array(NL);
+function step6(){
+  const[k1r,k1i,k2r,k2i,k3r,k3i,k4r,k4i]=K;
+  rhs(re6,im6,k1r,k1i);
+  for(let n=0;n<NL;n++){TR[n]=re6[n]+DT/2*k1r[n];TI[n]=im6[n]+DT/2*k1i[n]}rhs(TR,TI,k2r,k2i);
+  for(let n=0;n<NL;n++){TR[n]=re6[n]+DT/2*k2r[n];TI[n]=im6[n]+DT/2*k2i[n]}rhs(TR,TI,k3r,k3i);
+  for(let n=0;n<NL;n++){TR[n]=re6[n]+DT*k3r[n];TI[n]=im6[n]+DT*k3i[n]}rhs(TR,TI,k4r,k4i);
+  for(let n=0;n<NL;n++){re6[n]+=DT/6*(k1r[n]+2*k2r[n]+2*k3r[n]+k4r[n]);im6[n]+=DT/6*(k1i[n]+2*k2i[n]+2*k3i[n]+k4i[n])}
+  t6+=DT;
+}
+function pushRow(){
+  const D=img6.data,w=NL*4;D.copyWithin(0,w);
+  const o=(ROWS-1)*w;
+  for(let n=0;n<NL;n++){const I=re6[n]*re6[n]+im6[n]*im6[n],v=1-Math.exp(-I/2.2),li=Math.min(255,v*255|0)*3,p=o+n*4;D[p]=LUT6[li];D[p+1]=LUT6[li+1];D[p+2]=LUT6[li+2];D[p+3]=255}
+  ctx6.putImageData(img6,0,0);
+}
+function layout6(){
+  SW=hero.clientWidth;SH=hero.clientHeight;const narrow=SW<560,P=Math.max(SW*0.03,12);
+  const x0=P,x1=SW-P-(narrow?0:110),y0=32,y1=SH-(narrow?28:32);
+  const bh=Math.min(90,(y1-y0)*0.3),mh=y1-y0-bh-14;
+  G6={x0,x1,y0,y1,bh,mh,narrow,lx:x1+18};
+  cas.style.cssText=`inset:auto;left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${mh}px;image-rendering:pixelated;border-radius:6px`;
+  cas.width=NL;cas.height=ROWS;ctx6=cas.getContext('2d');img6=ctx6.createImageData(NL,ROWS);
+  if(!LUT6)layout6Lut();
+  seed6();
+  if(reduce){for(let r=0;r<ROWS;r++){for(let q=0;q<Math.round(TEND/ROWS/DT);q++)step6();pushRow()}}
+}
+function layout6Lut(){const stops=[[0,'#0b1c2b'],[0.4,'#1d5276'],[0.75,'#ff6b4a'],[1,'#ffe3d8']];LUT6=new Uint8Array(768);
+  for(let i=0;i<256;i++){const v=i/255;let s=0;while(s<stops.length-2&&v>stops[s+1][0])s++;const[a0,c0]=stops[s],[a1,c1]=stops[s+1];const t=(v-a0)/(a1-a0),A=hex(c0),B=hex(c1);for(let c=0;c<3;c++)LUT6[i*3+c]=Math.round(A[c]+(B[c]-A[c])*t)}}
+let lastT6=0;
+function frame6(t){
+  if(!G6)layout6();
+  if(!reduce){
+    const dtw=Math.min(0.1,Math.max(0,t-lastT6));lastT6=t;
+    let todo=Math.round(dtw*SIMRATE/DT);
+    while(todo-->0){step6();rowAcc+=DT;if(rowAcc>=TEND/ROWS){rowAcc-=TEND/ROWS;pushRow()}}
+    if(t6>=TEND){seed6();ctx6.putImageData(img6,0,0)}
+  }
+  const{x0,x1,y0,y1,bh,mh,narrow,lx}=G6,w=(x1-x0)/NL,base=y1;
+  let h=`<rect x="${x0-0.5}" y="${y0-0.5}" width="${x1-x0+1}" height="${mh+1}" rx="6" fill="none" stroke="#ffffff2e"/><line x1="${x0}" x2="${x1}" y1="${base}" y2="${base}" stroke="#ffffff59"/>`;
+  let mx=0;for(let n=0;n<NL;n++)mx=Math.max(mx,Math.hypot(re6[n],im6[n]));
+  const sc=bh/Math.max(3.2,mx);
+  for(let n=0;n<NL;n++){const a=Math.hypot(re6[n],im6[n]),x=(x0+(n+0.5)*w).toFixed(1),y=(base-a*sc).toFixed(1),hot=Math.min(1,Math.max(0,(a-1.2)/1.5));
+    h+=`<line x1="${x}" x2="${x}" y1="${base}" y2="${y}" stroke="${hot>0.05?'#ff6b4a':'#9cc3db'}" stroke-opacity="${(0.55+0.45*hot).toFixed(2)}" stroke-width="${Math.max(1,w*0.35).toFixed(1)}"/><circle cx="${x}" cy="${y}" r="${Math.max(1.4,Math.min(3.2,w*0.4)).toFixed(1)}" fill="${hot>0.05?'#ffb39f':'#d6ecf8'}"/>`}
+  const tl=`t = ${t6.toFixed(1)}`;
+  if(!narrow){
+    const ya=y0+8,yb=y0+mh-8;
+    h+=`<path d="M${lx},${ya}L${lx},${yb}M${lx-5},${yb-8}L${lx},${yb}L${lx+5},${yb-8}" stroke="#dce8ef" stroke-opacity=".6" stroke-width="1.6" fill="none"/>`;
+    h+=`<text x="${lx+10}" y="${ya+10}">time</text><text x="${lx+10}" y="${yb}" style="fill:#ffb39f">${tl}</text>`;
+    h+=`<text x="${lx}" y="${base-bh+12}">|ψ_n|</text><text x="${lx}" y="${base-bh+30}" class="m" style="fill:#9fb0ba">now</text>`;
+    h+=`<text x="${x0}" y="${base+20}">lattice site n →</text>`;
+  }else{
+    h+=`<text x="${x1}" y="${y0-8}" text-anchor="end" style="fill:#ffb39f">${tl}</text><text x="${x0}" y="${y0-8}">time ↓ · |ψ_n|² on the lattice</text>`;
+  }
+  sea.innerHTML=h;
+}
+
+
+/* ---------- variant 7: Rumpf's localization in the DNLS ---------- */
+/* B. Rumpf, PRE 69, 016618 (2004): i dphi_n/dt = phi_{n+1} + phi_{n-1} + |phi_n|^2 phi_n,
+   H = sum (phi_n phi_{n+1}^* + c.c.) + |phi_n|^4/2,  A = sum |phi_n|^2.
+   Start: low-amplitude k = 0 plane wave (positive energy). Peaks = sites with |phi|^2 > 1;
+   A_> and E_> are the norm and energy held by the peaks (on-site quartic term plus bonds touching a peak). */
+const R7={N:256,a:0.3,dt:0.025,T:2800,rows:140,rate:70,th:1};
+let r7,i7,t7=0,acc7=0,G7=null,ctx7,img7,hist7=[];
+const K7=[...Array(8)].map(()=>new Float64Array(R7.N)),TR7=new Float64Array(R7.N),TI7=new Float64Array(R7.N);
+/* initial condition, as in Rumpf (2004): a low-amplitude plane wave with k = 0 and |phi| = 0.3,
+   plus a tiny perturbation (1% in amplitude, 0.01 rad in phase) to seed the dynamics. E/A = 2 + |phi|^2/2 > 0. */
+let init7,EA7=0;
+function seed7(){
+  const N=R7.N;r7=new Float64Array(N);i7=new Float64Array(N);t7=0;acc7=0;
+  for(let n=0;n<N;n++){const p=0.02*(Math.random()-0.5),a=R7.a*(1+0.01*(Math.random()-0.5));r7[n]=a*Math.cos(p);i7[n]=a*Math.sin(p)}
+  let A=0,E=0;
+  for(let n=0;n<N;n++){const b=n<N-1?n+1:0,I=r7[n]*r7[n]+i7[n]*i7[n];A+=I;E+=2*(r7[n]*r7[b]+i7[n]*i7[b])+0.5*I*I}
+  EA7=E/A;init7=Float64Array.from(r7,(v,n)=>Math.hypot(v,i7[n]));
+  if(img7)img7.data.fill(0);
+}
+function rhs7(r,i,dr,di){const N=R7.N;
+  for(let n=0;n<N;n++){const a=n?n-1:N-1,b=n<N-1?n+1:0,I=r[n]*r[n]+i[n]*i[n];dr[n]=i[a]+i[b]+I*i[n];di[n]=-(r[a]+r[b]+I*r[n])}}
+function step7(){const N=R7.N,dt=R7.dt,[k1r,k1i,k2r,k2i,k3r,k3i,k4r,k4i]=K7;
+  rhs7(r7,i7,k1r,k1i);
+  for(let n=0;n<N;n++){TR7[n]=r7[n]+dt/2*k1r[n];TI7[n]=i7[n]+dt/2*k1i[n]}rhs7(TR7,TI7,k2r,k2i);
+  for(let n=0;n<N;n++){TR7[n]=r7[n]+dt/2*k2r[n];TI7[n]=i7[n]+dt/2*k2i[n]}rhs7(TR7,TI7,k3r,k3i);
+  for(let n=0;n<N;n++){TR7[n]=r7[n]+dt*k3r[n];TI7[n]=i7[n]+dt*k3i[n]}rhs7(TR7,TI7,k4r,k4i);
+  for(let n=0;n<N;n++){r7[n]+=dt/6*(k1r[n]+2*k2r[n]+2*k3r[n]+k4r[n]);i7[n]+=dt/6*(k1i[n]+2*k2i[n]+2*k3i[n]+k4i[n])}
+  t7+=dt;}
+function stats7(){const N=R7.N,th=R7.th;let A=0,E=0,Ap=0,Ep=0,np=0;
+  for(let n=0;n<N;n++){const b=n<N-1?n+1:0,I=r7[n]*r7[n]+i7[n]*i7[n],Ib=r7[b]*r7[b]+i7[b]*i7[b],bond=2*(r7[n]*r7[b]+i7[n]*i7[b]);
+    A+=I;E+=bond+0.5*I*I;if(I>th){Ap+=I;Ep+=0.5*I*I;np++}if(I>th||Ib>th)Ep+=bond}
+  return{a:Ap/A,e:Ep/E,np};}
+function row7(){const N=R7.N,D=img7.data,w=N*4;D.copyWithin(0,w);const o=(R7.rows-1)*w;
+  for(let n=0;n<N;n++){const I=r7[n]*r7[n]+i7[n]*i7[n],v=1-Math.exp(-I/1.2),li=Math.min(255,v*255|0)*3,p=o+n*4;D[p]=LUT6[li];D[p+1]=LUT6[li+1];D[p+2]=LUT6[li+2];D[p+3]=255}
+  ctx7.putImageData(img7,0,0);}
+function layout7(){
+  SW=hero.clientWidth;SH=hero.clientHeight;const narrow=SW<560,P=Math.max(SW*0.03,12);
+  const x0=P,x1=SW-P;
+  const top=30,y1=SH-(narrow?10:14);
+  const ih=narrow?30:42,y0=top+ih+24,sh=Math.min(150,(y1-y0)*0.46),mh=y1-y0-sh-10;
+  G7={x0,x1,top,ih,y0,y1,sh,mh,narrow};
+  cas.style.cssText=`inset:auto;left:${x0}px;top:${y0}px;width:${x1-x0}px;height:${mh}px;image-rendering:pixelated;border-radius:6px`;
+  cas.width=R7.N;cas.height=R7.rows;ctx7=cas.getContext('2d');img7=ctx7.createImageData(R7.N,R7.rows);
+  if(!LUT6)layout6Lut();
+  seed7();
+  if(reduce){const per=Math.round(R7.T/R7.rows/R7.dt);for(let r=0;r<R7.rows;r++){for(let q=0;q<per;q++)step7();row7()}}
+}
+let lastT7=0;
+function frame7(t){
+  if(!G7)layout7();
+  if(!reduce){
+    const dtw=Math.min(0.1,Math.max(0,t-lastT7));lastT7=t;
+    let todo=Math.round(dtw*R7.rate/R7.dt);const per=R7.T/R7.rows;
+    while(todo-->0){step7();acc7+=R7.dt;if(acc7>=per){acc7-=per;row7()}}
+    if(t7>=R7.T){seed7();ctx7.putImageData(img7,0,0)}
+  }
+  const{x0,x1,top,ih,y0,y1,sh,mh,narrow}=G7,N=R7.N,w=(x1-x0)/N,th=R7.th,sw=Math.max(1,w*0.62).toFixed(1);
+  let h='';
+  /* t = 0 strip: the initial condition, frozen */
+  h+=`<rect x="${x0-0.5}" y="${top-0.5}" width="${x1-x0+1}" height="${ih+1}" rx="6" fill="rgba(11,28,43,.6)" stroke="#ffffff2e"/>`;
+  for(let n=0;n<N;n++){const x=(x0+(n+0.5)*w).toFixed(1);h+=`<line x1="${x}" x2="${x}" y1="${top+ih-3}" y2="${(top+ih-3-Math.min(1,init7[n]/0.4)*(ih-8)).toFixed(1)}" stroke="#dce8ef" stroke-opacity=".75" stroke-width="${sw}"/>`}
+  h+=`<text x="${x0}" y="${top-8}" style="font-weight:600">t = 0</text><text x="${x0+44}" y="${top-8}" style="fill:#c4dcea">${narrow?'plane wave, k = 0, |φ| = 0.3':'plane wave φ_n = 0.3 (k = 0) + 1% noise, E/A = '+EA7.toFixed(2)+' > 0 (Rumpf 2004)'}</text>`;
+  /* space-time map frame and labels */
+  h+=`<rect x="${x0-0.5}" y="${y0-0.5}" width="${x1-x0+1}" height="${mh+1}" rx="6" fill="none" stroke="#ffffff2e"/>`;
+  h+=`<text x="${x0}" y="${y0-7}">time ↓ · |φ_n|²</text><text x="${x1}" y="${y0-7}" text-anchor="end" style="fill:#ffb39f">t = ${Math.round(t7)}${narrow?'':' · '+stats7().np+' peaks'}</text>`;
+  /* per-site energy (up) and wave action (down), as shares of the totals */
+  const I=new Float64Array(N),B=new Float64Array(N);let A=0,E=0;
+  for(let n=0;n<N;n++){const b=n<N-1?n+1:0;I[n]=r7[n]*r7[n]+i7[n]*i7[n];B[n]=2*(r7[n]*r7[b]+i7[n]*i7[b])}
+  const e=new Float64Array(N);
+  for(let n=0;n<N;n++){const m=n?n-1:N-1;e[n]=0.5*I[n]*I[n]+0.5*(B[n]+B[m]);A+=I[n];E+=0.5*I[n]*I[n]+B[n]}
+  const mid=y0+mh+10+sh/2,half=sh/2-4,H=v=>half*Math.max(0.012,Math.min(1,v/0.13));
+  h+=`<line x1="${x0}" x2="${x1}" y1="${mid}" y2="${mid}" stroke="#ffffff59"/>`;
+  for(let n=0;n<N;n++){const x=(x0+(n+0.5)*w).toFixed(1),pk=I[n]>th;
+    h+=`<line x1="${x}" x2="${x}" y1="${mid-1}" y2="${(mid-1-H(e[n]/E)).toFixed(1)}" stroke="#ff6b4a" stroke-opacity="${pk?1:0.5}" stroke-width="${sw}"/>`;
+    h+=`<line x1="${x}" x2="${x}" y1="${mid+1}" y2="${(mid+1+H(I[n]/A)).toFixed(1)}" stroke="#9cc3db" stroke-opacity="${pk?1:0.55}" stroke-width="${sw}"/>`}
+  h+=`<text x="${x0+4}" y="${mid-half+10}" style="fill:#ffb39f">${narrow?'energy ↑':'energy per site ↑'}</text>`;
+  h+=`<text x="${x0+4}" y="${mid+half}" style="fill:#c4dcea">${narrow?'action ↓':'wave action per site ↓'}</text>`;
+  sea.innerHTML=h;
+}
+
+
+/* ---------- variant 9: data-driven ROM imaging ---------- */
+/* Real part: 2D acoustic wave equation u_tt = c(x)^2 Lap u (finite differences, sponge boundaries),
+   nine sensors on top, a Ricker pulse from the centre sensor, two hidden inclusions with c = 1.5.
+   Illustrative part: the ROM build-up and the reconstruction (a smoothed copy of the true contrast). */
+const W9={NX:200,NY:136,dt:0.4,f0:1/11,sens:9,sy:22,sponge:20,steps:600,loop:26};
+let G9=null,lastT9=0;
+function setup9(){
+  const{NX,NY,sponge}=W9,M=NX*NY;
+  const c2=new Float32Array(M),damp=new Float32Array(M),mask=new Float32Array(M);
+  const inc=[{x:0.6*NX,y:0.62*NY,rx:22,ry:11},{x:0.3*NX,y:0.74*NY,rx:9,ry:9}];
+  for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const k=j*NX+i;let c=1;
+    for(const o of inc)if(((i-o.x)/o.rx)**2+((j-o.y)/o.ry)**2<1){c=1.35;mask[k]=1}
+    c2[k]=(c*W9.dt)**2;
+    const d=Math.min(i,NX-1-i,j,NY-1-j);damp[k]=d<sponge?Math.exp(-(((sponge-d)/sponge)**2)*0.35):1}
+  /* blurred contrast stands in for the reconstruction */
+  let rec=Float32Array.from(mask);
+  const blur=(a,r)=>{const b=new Float32Array(M);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let s=0,n=0;for(let q=-r;q<=r;q++){const ii=i+q;if(ii>=0&&ii<NX){s+=a[j*NX+ii];n++}}b[j*NX+i]=s/n}
+    const c=new Float32Array(M);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){let s=0,n=0;for(let q=-r;q<=r;q++){const jj=j+q;if(jj>=0&&jj<NY){s+=b[jj*NX+i];n++}}c[j*NX+i]=s/n}return c};
+  rec=blur(blur(rec,3),3);let mx=0;for(const v of rec)mx=Math.max(mx,v);for(let k=0;k<M;k++)rec[k]=Math.min(1,rec[k]/mx*1.15);
+  const sx=[...Array(W9.sens)].map((_,i)=>Math.round(NX*(0.1+0.8*i/(W9.sens-1))));
+  return{c2,damp,rec,inc,sx,u0:new Float32Array(M),u1:new Float32Array(M),u2:new Float32Array(M),n:0,tr:sx.map(()=>[]),snaps:[]};
+}
+function step9(S){
+  const{NX,NY}=W9,{c2,damp,u0,u1,u2}=S;
+  for(let j=1;j<NY-1;j++){const r=j*NX;for(let i=1;i<NX-1;i++){const k=r+i;
+    u2[k]=(2*u1[k]-u0[k]+c2[k]*(u1[k-1]+u1[k+1]+u1[k-NX]+u1[k+NX]-4*u1[k]))*damp[k]}}
+  const t=S.n*W9.dt,a=Math.PI*W9.f0*(t-1.3/W9.f0),src=(1-2*a*a)*Math.exp(-a*a);
+  u2[W9.sy*NX+S.sx[(W9.sens-1)>>1]]+=src*0.6;
+  S.u0=u1;S.u1=u2;S.u2=u0;S.n++;
+  if(S.n%2===0)S.sx.forEach((x,i)=>S.tr[i].push(S.u1[W9.sy*NX+x]));
+  if(S.n%15===0)S.snaps.push(Float32Array.from(S.u1));
+}
+function layout9(){
+  SW=hero.clientWidth;SH=hero.clientHeight;const narrow=SW<560,P=Math.max(SW*0.03,12);
+  const x0=P,x1=SW-P,top=30,y1=SH-(narrow?28:10);
+  const pw=Math.round((x1-x0)*(narrow?0.36:0.34)),mw=x1-x0-pw-(narrow?10:18),mh=Math.min(y1-top-(narrow?0:4*19+14),mw*W9.NY/W9.NX);
+  G9={x0,x1,top,y1,pw,mw,mh,px:x0+mw+(narrow?10:18),narrow,S:setup9(),t0:null};
+  cas.style.cssText=`inset:auto;left:${x0}px;top:${top}px;width:${mw}px;height:${mh}px;border-radius:6px`;
+  cas.width=W9.NX;cas.height=W9.NY;G9.ctx=cas.getContext('2d');G9.img=G9.ctx.createImageData(W9.NX,W9.NY);
+}
+const lerp=(a,b,t)=>a+(b-a)*t,clamp01=v=>Math.max(0,Math.min(1,v));
+function paint9(field,fieldA,recA,mono){
+  const{NX,NY}=W9,{S,img,ctx}=G9,D=img.data,bg=[13,33,51],pos=mono?[236,244,248]:[255,107,74],neg=mono?[120,190,225]:[79,163,209],rc=[255,179,159];
+  for(let k=0;k<NX*NY;k++){const v=Math.tanh(field[k]/(mono?0.08:0.2))*fieldA,col=v>0?pos:neg,a=Math.abs(v),r=S.rec[k]*recA,p=k*4;
+    for(let c=0;c<3;c++){let x=bg[c]+(col[c]-bg[c])*a;x=x+(rc[c]-x)*r*0.9;D[p+c]=x}D[p+3]=255}
+  ctx.putImageData(img,0,0);
+}
+const STEPS9=['sensor data','data-driven ROM','approximation of the internal field','scattering potential reconstruction'];
+function frame9(t){
+  if(!G9)layout9();
+  const g=G9;if(g.t0===null)g.t0=t;
+  let lt=reduce?22:(t-g.t0);
+  if(lt>W9.loop){G9=null;layout9();G9.t0=t;lt=0}
+  const S=g.S;
+  /* timeline (s): 0-1 scene | 1-7.5 pulse + sensor data | 7.5-10.5 ROM | 10.5-13.5 internal field | 13.5-17 potential | hold */
+  const target=Math.round(clamp01((lt-1)/6.5)*W9.steps);
+  if(reduce)while(S.n<W9.steps)step9(S);else while(S.n<target)step9(S);
+  const stage=lt<7.5?0:lt<10.5?1:lt<13.5?2:3;
+  const romP=clamp01((lt-7.5)/3),intP=clamp01((lt-10.5)/3),recA=clamp01((lt-13.5)/2.5),outA=clamp01((lt-17.5)/1.2);
+  if(stage<=1)paint9(S.u1,1-clamp01((lt-7.5)/1),0,false);
+  else if(stage===2){const sn=S.snaps,k=Math.min(sn.length-1,Math.floor(intP*(sn.length-1)));paint9(sn[k]||S.u1,Math.min(1,intP*4,(1-intP)*4),0,true)}
+  else paint9(S.u1,0,recA,false);
+  const{x0,top,mw,mh,px,pw,y1,narrow}=g,X=i=>x0+(i+0.5)*mw/W9.NX,Y=j=>top+(j+0.5)*mh/W9.NY;
+  let h=`<rect x="${x0-0.5}" y="${top-0.5}" width="${mw+1}" height="${mh+1}" rx="6" fill="none" stroke="#ffffff2e"/>`;
+  S.sx.forEach((sx,i)=>{const x=X(sx),y=Y(W9.sy),fire=i===(W9.sens-1)>>1&&lt>1&&lt<2.2;h+=`<path d="M${x-6},${y-12}L${x+6},${y-12}L${x},${y-2}Z" fill="${fire?'#ff6b4a':'#dce8ef'}"/>`});
+  const titles=['sensors fire a pulse into an unknown medium','sensors fire a pulse into an unknown medium','internal field, approximated via the ROM','reconstructed scattering potential'];
+  h+=`<text x="${x0}" y="${top-8}" style="font-weight:600">${narrow?['unknown medium','unknown medium','internal field ≈','reconstruction'][stage]:mw<360?['pulse into an unknown medium','pulse into an unknown medium','internal field via the ROM','reconstructed potential'][stage]:titles[stage]}</text>`;
+  if(lt<1.5)h+=`<text x="${x0+mw/2}" y="${top+mh*0.65}" text-anchor="middle" style="fill:#c4dcea;font-size:16px">?</text>`;
+  if(outA>0)for(const o of S.inc)h+=`<ellipse cx="${X(o.x)}" cy="${Y(o.y)}" rx="${o.rx*mw/W9.NX}" ry="${o.ry*mh/W9.NY}" fill="none" stroke="#fff" stroke-width="1.6" stroke-dasharray="5 4" opacity="${outA}"/>`;
+  if(outA>0&&!narrow)h+=`<text x="${x0+mw-6}" y="${top+mh-8}" text-anchor="end" opacity="${outA}"><tspan style="fill:#ffb39f">reconstruction</tspan> · <tspan style="fill:#fff">- - true objects</tspan></text>`;
+  /* sensor data: one trace per sensor, time running down */
+  const dh=narrow?mh:Math.max(mh,y1-top),ty=top,nS=W9.sens,tw=pw/nS,nmax=W9.steps/2,t0y=ty+20,tH=dh-26;
+  h+=`<rect x="${px-0.5}" y="${ty-0.5}" width="${pw+1}" height="${dh+1}" rx="6" fill="rgba(11,28,43,.6)" stroke="${stage===0?'#ff6b4a':'#ffffff2e'}" stroke-opacity="${stage===0?0.7:1}"/>`;
+  const roomy=pw>=230;
+  h+=`<text x="${px}" y="${top-8}" style="font-weight:600">${roomy?'what the sensors record':'sensor data'}</text>`;
+  if(!narrow)h+=`<text x="${px+pw}" y="${top-8}" text-anchor="end" style="fill:#9fb0ba">time ↓</text>`;
+  for(let i=0;i<nS;i++){const cx=px+(i+0.5)*tw;h+=`<path d="M${cx-4},${ty+6}L${cx+4},${ty+6}L${cx},${ty+13}Z" fill="${i===(nS-1)>>1&&lt>1&&lt<2.2?'#ff6b4a':'#dce8ef'}"/>`}
+  S.tr.forEach((tr,i)=>{if(tr.length<2)return;const cx=px+(i+0.5)*tw,amp=tw*0.9;
+    let d='';for(let q=0;q<tr.length;q+=2){const y=t0y+tH*q/nmax,v=Math.tanh(tr[q]/0.03)*amp/2;d+=(q?'L':'M')+(cx+v).toFixed(1)+','+y.toFixed(1)}
+    h+=`<path d="${d}" fill="none" stroke="${i===(nS-1)>>1?'#ffb39f':'#dce8ef'}" stroke-width="1.1" stroke-opacity=".85"/>`});
+  if(!narrow){
+    /* arrival-time curves for each sensor j (c = 1 background, source at x_s):
+       direct  t = t0 + |x_j - x_s|
+       echo    t = t0 + min over points p on the inclusion boundaries of |p - s| + |p - r_j|  (first scattered arrival) */
+    const t0=1.3/W9.f0,xs=S.sx[(nS-1)>>1],ys=W9.sy,rec=S.tr[0].length,yT=tt=>t0y+tH*(tt/(W9.dt*2))/nmax;
+    if(!S.tEcho){S.tEcho=S.sx.map(xj=>{let m=1e9;for(const o of S.inc)for(let a=0;a<6.283;a+=0.02){const x=o.x+o.rx*Math.cos(a),y=o.y+o.ry*Math.sin(a);m=Math.min(m,Math.hypot(x-xs,y-ys)+Math.hypot(x-xj,y-ys))}return t0+m})}
+    const curve=(ts,col,txt)=>{const qmax=Math.max(...ts)/(W9.dt*2);if(rec<Math.min(...ts)/(W9.dt*2))return'';
+      const pts=ts.map((tt,j)=>[px+(j+0.5)*tw,yT(tt)]).filter(p=>p[1]<=t0y+tH*rec/nmax);if(pts.length<2)return'';
+      return`<path d="M${pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join('L')}" fill="none" stroke="${col}" stroke-width="2" stroke-opacity=".8" stroke-dasharray="4 3"/>`+
+        (rec>=qmax?`<text x="${px+pw/2}" y="${(Math.max(...pts.map(p=>p[1]))+15).toFixed(1)}" text-anchor="middle" style="fill:${col}">${txt}</text>`:'')};
+    h+=curve(S.sx.map(xj=>t0+Math.abs(xj-xs)),'#9cc3db',roomy?'direct pulse':'direct');
+    h+=curve(S.tEcho,'#ffb39f',roomy?'first echoes from the objects':'echoes');
+  }
+  if(!narrow){
+    let py=top+mh+24;
+    STEPS9.forEach((st,i)=>{const on=i===stage,done=i<stage;
+      h+=`<text x="${x0}" y="${py}" style="fill:${on?'#ffb39f':done?'#c4dcea':'#5f7a8c'};font-weight:${on?600:400}">${i?'→ ':''}${st}</text>`;py+=19});
+  }else h+=`<text x="${x0}" y="${top+mh+18}" style="fill:#ffb39f;font-weight:600">${STEPS9[stage]}</text>`;
+  sea.innerHTML=h;
+}
+
+/* ---------- choose the animation from the address ---------- */
+const MAP={rom:9,cascade:5,mi:6,localization:7};
+let lastW=0,lastH=0;
+function show(v){
+  V=v;cas.toggleAttribute('hidden',v===5);G5=null;G6=null;G7=null;G9=null;lastT6=lastT7=performance.now()/1000;
+  if(v===5){layout5();frame5(performance.now()/1000)}else if(v===6){layout6();frame6(performance.now()/1000)}else if(v===7){layout7();frame7(performance.now()/1000)}else{layout9();frame9(performance.now()/1000)}
+}
+const pick=()=>show(MAP[location.hash.slice(1)]||9);
+addEventListener('hashchange',pick);
+const heroObs=new ResizeObserver(()=>{const w=hero.clientWidth,h=hero.clientHeight;if(w&&h&&(w!==lastW||h!==lastH)){lastW=w;lastH=h;pick()}});heroObs.observe(hero);
+document.addEventListener('visibilitychange',()=>{vis=document.visibilityState==='visible'});
+if(!reduce){const loop=n=>{if(vis&&lastW){const t=n/1000;if(V===5)frame5(t);else if(V===6)frame6(t);else if(V===7)frame7(t);else frame9(t)}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>
